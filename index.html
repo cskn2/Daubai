@@ -165,6 +165,11 @@ button.sm{flex:none;width:38px;padding:8px}.n{width:20px;text-align:center;font-
 .ghost.dis{animation:dis .8s forwards}
 @keyframes dis{0%{opacity:1;filter:none;transform:translateY(0)}40%{filter:brightness(3);opacity:.9}100%{opacity:0;filter:brightness(5) blur(.6cqw);transform:translateY(-35%) scale(.9)}}
 .tnl{position:absolute;left:14%;top:2.4%;font-size:2cqw;color:#cfe3ff;font-weight:700;pointer-events:none}
+.pn.pv{width:auto;background:none;border:0;box-shadow:none;padding:0}.gvl{display:flex;flex-wrap:wrap;gap:6px}.gvl .c{flex:0 0 22%;max-width:90px}
+.pile.gy{cursor:pointer;pointer-events:auto}
+.phs{position:absolute;left:11.8%;top:16%;display:flex;flex-direction:column;gap:.6cqw;pointer-events:none}
+.ph{font-style:normal;width:5.6cqw;height:4.2cqw;display:flex;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:800;background:rgba(15,30,60,.7);color:#8aa0cf;border:.2cqw solid #2c4a80;border-radius:.8cqw}
+.ph.on{background:linear-gradient(#ffe27a,#e8b84a);color:#2a1a00;border-color:#fff3b0;box-shadow:0 0 1.5cqw #ffd866}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -199,7 +204,7 @@ function kill(p,m){if(m.sk==="draw")draw(p);if(m.sk==="revive"){const e=S.field[
 function duel(){
   S={screen:"duel",lp:[4000,4000],deck:[mkdeck(D),mkdeck(DEF)],hand:[[],[]],field:[Array(5).fill(null),Array(5).fill(null)],tr:[[null,null,null],[null,null,null]],gy:[[],[]],turn:0,summoned:false,sel:null,pend:null,over:false,win:null,hu:[false,false],hmode:false,ev:[],log:"Lượt của bạn!"};
   for(let k=0;k<5;k++){draw(0);draw(1)}
-  S.first=Math.random()<.5?0:1;S.tn=1;S.turn=S.first;S.log=S.first?"Đối thủ đi trước":"Bạn đi trước: lượt 1 không được tấn công";render();if(S.first)setTimeout(ai,1400);
+  S.ph="M1";S.first=Math.random()<.5?0:1;S.tn=1;S.turn=S.first;S.log=S.first?"Đối thủ đi trước":"Bạn đi trước: lượt 1 không được tấn công";render();if(S.first)setTimeout(ai,1400);
 }
 function draw(p){
   if(!S.deck[p].length){S.over=true;S.win=1-p;S.log=p?"Đối thủ hết bài!":"Bạn hết bài!";render();return false}
@@ -250,12 +255,12 @@ function rDuel(){setTimeout(()=>{fxd();selArw()},0);
   const z=(h,l,t,w,k)=>`<div class="z" style="left:${l}%;top:${t}%;width:${w}cqw;height:${k}cqw">${h}</div>`;
   const mz=(arr,top,my)=>arr.map((c,i)=>z(cd(c&&c.hid?null:c,my?(S.sel===i||(p&&p.picked.includes(i))?"sel ":"")+(c&&c.done&&!p?"used":"")+(c&&c.hid?" ghosted":""):((tg||S.hmode)&&c&&!c.hid?"tgt":""),`data-${my?"m":"t"}="${i}"`),19+i*12.7,top,11.5,15.3)).join("");
   const tzs=(arr,top,my)=>arr.map((c,i)=>z(tz(c,my),85.5,top+i*10.5,8,5.2)).join("");
-  const pile=(k,x,l,t)=>`<div class="pile ${k}" style="left:${l}%;top:${t}%">${x}</div>`;
+  const pile=(k,x,l,t)=>`<div class="pile ${k}" ${k==="gy"?`data-a="gy" data-i="${t<40?1:0}"`:""} style="left:${l}%;top:${t}%">${x}</div>`;
   $("#app").innerHTML=`<div class="stage">
   <div class="eh">${S.hand[1].map(()=>"<i></i>").join("")}</div>
   ${pile("bk",S.deck[1].length,4,12)}${pile("gy","☠️ "+S.gy[1].length,4,30)}${pile("bk",S.deck[0].length,4,47)}${pile("gy","☠️ "+S.gy[0].length,4,65)}
   ${mz(S.field[1],12,0)}${mz(S.field[0],44,1)}${tzs(S.tr[1],14,0)}${tzs(S.tr[0],44,1)}
-  <div class="tnl">Lượt ${S.tn}${S.tn===1?" · không tấn công":""}</div><div class="logp">${S.log}</div>
+  <div class="phs">${["DP","SP","M1","BP","M2","EP"].map(x=>`<i class="ph ${x===S.ph?"on":""}">${x}</i>`).join("")}</div><div class="tnl">Lượt ${S.tn}${S.tn===1?" · không tấn công":""}</div><div class="logp">${S.log}</div>
   <div class="lp lpp e">${lpBox(1,"🤖 Đối thủ")}</div><div class="lp lpp m">${lpBox(0,"Bạn 🙂")}</div>
   <button class="ib home" style="left:7%" data-a="mute">${mute?"🔇":"🔊"}</button><button class="ib home" data-a="menu">🏠</button>
   <div class="hand" style="left:25%;top:76%;width:58%;height:24%">${S.hand[0].map((c,i)=>cd(c,p&&p.h===i?"sel":"",`data-h="${i}"`)).join("")}</div>
@@ -267,7 +272,7 @@ function rDuel(){setTimeout(()=>{fxd();selArw()},0);
   </div>
   ${S.over?`<div class="end">${S.win===0?"Bạn thắng! 🎉":"Bạn thua 😢"}<button data-a="again">Chơi lại</button><button class="alt" data-a="menu">Về menu</button></div>`:""}
   </div>
-  <div class="rot">📱 Xoay ngang điện thoại để đấu nhé<button class="alt" data-a="menu">Về menu</button></div>`;
+  ${S.pv!=null?pv(S.pv):""}${S.gv!=null?gvw(S.gv):""}<div class="rot">📱 Xoay ngang điện thoại để đấu nhé<button class="alt" data-a="menu">Về menu</button></div>`;
 }
 const MB=`<svg viewBox='0 0 120 120'><defs><radialGradient id='mb' cx='.4' cy='.35'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#bcd4ff'/></radialGradient></defs><circle cx='60' cy='68' r='38' fill='url(#mb)'/><circle cx='28' cy='64' r='14' fill='url(#mb)'/><circle cx='92' cy='64' r='14' fill='url(#mb)'/><circle cx='42' cy='40' r='14' fill='url(#mb)'/><circle cx='78' cy='40' r='14' fill='url(#mb)'/><path d='M60 12L67 34L53 34Z' fill='#ffd866'/><ellipse cx='46' cy='70' rx='7' ry='9' fill='#1a2350'/><ellipse cx='74' cy='70' rx='7' ry='9' fill='#1a2350'/><circle cx='44' cy='67' r='2.6' fill='#fff'/><circle cx='72' cy='67' r='2.6' fill='#fff'/><ellipse cx='34' cy='82' rx='5' ry='3' fill='#ff9db5' opacity='.7'/><ellipse cx='86' cy='82' rx='5' ry='3' fill='#ff9db5' opacity='.7'/><path d='M54 84Q60 89 66 84' stroke='#1a2350' fill='none' stroke-width='2.5' stroke-linecap='round'/><ellipse cx='46' cy='108' rx='9' ry='5' fill='#9bb8f0'/><ellipse cx='74' cy='108' rx='9' ry='5' fill='#9bb8f0'/></svg>`;
 function mdl(i){
@@ -303,7 +308,7 @@ function rDeck(){
 }
 function fxd(){
   if(S.screen!=="duel")return;
-  evFx();if(S.over&&!S.snd){S.snd=1;sfx(S.win===0?"win":"lose")}
+  evFx();lpAnim();if(S.over&&!S.snd){S.snd=1;sfx(S.win===0?"win":"lose")}
   const cur=S.field.map(f=>f.slice()),old=S.pf,oh=S.ph;S.pf=cur;S.ph=cur.map(r=>r.map(m=>!!(m&&m.hid)));
   if(old&&oh)cur.forEach((row,p)=>row.forEach((n,i)=>{if(!n||old[p][i]!==n)return;const now=!!n.hid;if(oh[p][i]!==now)hidFx(p,i,n,now)}));
   if(!old)return;
@@ -325,7 +330,7 @@ function fx(p,s,t,done){
   const B=t<0?document.querySelectorAll(".lp span")[p?1:0]:document.querySelector(`[data-${p?"m":"t"}="${t}"]`);
   const st=document.querySelector(".stage");
   if(S.tn===1){S.log="Lượt đầu tiên không được tấn công";S.sel=null;render();return}
-  if(!A||!B||!st||!A.animate){done();return}
+  S.ph="BP";if(!A||!B||!st||!A.animate){done();return}
   busy=true;clearArrows();sfx("whoosh");setTimeout(()=>sfx("hit"),425);
   const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),sr=st.getBoundingClientRect();
   const ax=a.left+a.width/2,ay=a.top+a.height/2,bx=b.left+b.width/2,by=b.top+b.height/2;
@@ -496,6 +501,30 @@ function sumFx(e){
   setTimeout(()=>{zn.insertAdjacentHTML("beforeend",`<span class="ring g"></span><span class="ring"></span>`);st.animate([{transform:"translate(0,0)"},{transform:"translate(-5px,3px)"},{transform:"translate(4px,-3px)"},{transform:"translate(0,0)"}],{duration:280});sfx("hit")},T*(ss?.7:.8));
   setTimeout(()=>{ov.remove();extra();el.style.visibility="";zn.querySelectorAll(".ring,.portal").forEach(x=>x.remove());busy=false},T+30);
 }
+let pr=null;
+function pv(k){return `<div class="mdl"><div class="bd" data-a="close"></div><div class="pn pv"><div class="rt">${mfr(k)}</div></div></div>`}
+function gvw(p){const L=S.gy[p];return `<div class="mdl"><div class="bd" data-a="close"></div><div class="pn"><h3 style="margin:0;color:#ffd866">Mộ bài ${p?"đối thủ":"của bạn"} (${L.length})</h3><div class="gvl">${L.length?L.map(c=>cd(c,"","")).join(""):"<p>Trống</p>"}</div></div></div>`}
+function lpAnim(){
+  if(S.screen!=="duel")return;
+  const bs=document.querySelectorAll(".lp b");if(bs.length<2)return;
+  const act=[Math.max(0,S.lp[1]),Math.max(0,S.lp[0])];
+  S.dl=S.dl||act.slice();
+  act.forEach((v,i)=>{const from=S.dl[i];S.dl[i]=v;if(from===v)return;const b=bs[i],t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/700);b.textContent=Math.round(from+(v-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+}
+function initPress(){
+  const app=$("#app"),clr=()=>{if(pr){clearTimeout(pr.t);pr=null}};
+  app.addEventListener("pointerdown",e=>{
+    clr();
+    if(S.screen!=="duel"||busy)return;
+    const el=e.target.closest("[data-h],[data-m],[data-t]");if(!el)return;
+    const d=el.dataset,c=d.h!==undefined?S.hand[0][+d.h]:d.m!==undefined?S.field[0][+d.m]:S.field[1][+d.t];
+    if(!c||c.hid)return;
+    pr={x:e.clientX,y:e.clientY,t:setTimeout(()=>{pr=null;drag=null;clearArrows();noClick=true;setTimeout(()=>noClick=false,400);S.pv=c.k;render()},450)};
+  });
+  app.addEventListener("pointermove",e=>{if(pr&&Math.hypot(e.clientX-pr.x,e.clientY-pr.y)>12)clr()});
+  app.addEventListener("pointerup",clr);app.addEventListener("pointercancel",clr);
+}
 function spell(p,c){
   const q=1-p,F=S.field[q],M=S.field[p];
   if(c.k===10){let b=-1;F.forEach((m,i)=>{if(m&&!m.hid&&m.sk!=="stone"&&(b<0||m.a>F[b].a))b=i});if(b<0)return false;const dm=F[b];F[b]=null;S.log=`${c.n}: phá ${dm.n}`;kill(q,dm)}
@@ -533,12 +562,12 @@ function fxOld(p,s,t,done){
   setTimeout(()=>{B.classList.add("hit");B.insertAdjacentHTML("beforeend",'<span class="boom">💥</span>');setTimeout(()=>{busy=false;done()},500)},300);
 }
 function begin(){
-  S.tn++;S.turn=0;S.summoned=false;S.sel=null;unhide();S.hu[0]=false;S.hmode=false;S.field[0].forEach(m=>m&&(m.done=false));
+  S.tn++;S.ph="M1";S.turn=0;S.summoned=false;S.sel=null;unhide();S.hu[0]=false;S.hmode=false;S.field[0].forEach(m=>m&&(m.done=false));
   if(!draw(0))return;S.log="Lượt của bạn!";render();
 }
 function ai(){
   const F=S.field[1],h=S.hand[1];F.forEach(m=>m&&(m.done=false));
-  if(S.tn>1&&!draw(1))return;S.hu[1]=false;
+  S.ph="M1";if(S.tn>1&&!draw(1))return;S.hu[1]=false;
   if(hideAvail(1)){let b=-1;S.field[0].forEach((x,i)=>{if(x&&!x.hid&&(b<0||x.a>S.field[0][b].a))b=i});if(b>=0){S.field[0][b].hid=true;S.hu[1]=true;S.log=`Đối thủ ẩn ${S.field[0][b].n} của bạn`}}
   for(let i=h.length-1;i>=0;i--){const c=h[i];if(c.t==="s"&&(c.k!==12||S.lp[1]<=2500)&&spell(1,c))h.splice(i,1)}
   const ti=h.findIndex(c=>c.t==="t"),ts=S.tr[1].indexOf(null);
@@ -576,7 +605,7 @@ function hand(i){
     if(n>me.filter(x=>x).length){S.log=`Cần ${n} quái để hiến tế`;return}
     if(n){S.pend={h:i,need:n,picked:[]};S.log=`Chọn ${n} quái của bạn để hiến tế`;return}
     const e=me.indexOf(null);if(e<0){S.log="Sân đã đầy";return}
-    S.hand[0].splice(i,1);me[e]=put(c,0);S.ev.push({t:"sum",p:0,m:me[e],ty:"n"});S.summoned=true;S.log=`Bạn gọi ${c.n}. ${SK[c.sk]}`;onSum(0,me[e]);
+    S.hand[0].splice(i,1);me[e]=put(c,0);S.ev.push({t:"sum",p:0,m:me[e],ty:"n"});if(S.ph==="BP")S.ph="M2";S.summoned=true;S.log=`Bạn gọi ${c.n}. ${SK[c.sk]}`;onSum(0,me[e]);
   }else if(c.t==="s"){
     if(spell(0,c))S.hand[0].splice(i,1);else S.log="Không dùng được lúc này";
   }else{
@@ -599,7 +628,7 @@ function mon(s){
   }
   if(m&&!m.done){S.sel=S.sel===s?null:s;if(S.sel!=null)S.log=`${m.n}: ${SK[m.sk]}`}else if(m)S.log="Quái này chưa thể tấn công";
 }
-initDrag();
+initDrag();initPress();
 $("#app").onclick=ev=>{
   const el=ev.target.closest("[data-a],[data-h],[data-m],[data-t]");if(!el||busy||noClick)return;
   const d=el.dataset,a=d.a;au();if(a!=="info"&&a!=="mute")sfx("tick");
@@ -611,12 +640,13 @@ $("#app").onclick=ev=>{
   if(a==="clr"){D=D.map(()=>0);save();render();return}
   if(a==="rst"){D=DEF.slice();save();render();return}
   if(a==="info"){S.info=+d.i;render();return}
-  if(a==="close"){S.info=null;render();return}
+  if(a==="gy"){S.gv=+d.i;render();return}
+  if(a==="close"){S.info=null;S.pv=null;S.gv=null;render();return}
   if(a==="add"||a==="sub"){const i=+d.i;if(a==="add"&&D[i]<3&&sum(D)<30)D[i]++;if(a==="sub"&&D[i]>0)D[i]--;save();render();return}
   if(a==="duel"||a==="again"){duel();return}
   if(S.screen!=="duel"||S.over||S.turn)return;
   if(a==="cancel"){S.pend=null;S.log="Đã hủy"}
-  else if(a==="end"){unhide();S.hmode=false;S.tn++;S.turn=1;S.sel=null;S.pend=null;S.log="Lượt đối thủ...";render();setTimeout(ai,600);return}
+  else if(a==="end"){unhide();S.hmode=false;S.tn++;S.ph="EP";S.turn=1;S.sel=null;S.pend=null;S.log="Lượt đối thủ...";render();setTimeout(ai,600);return}
   else if(a==="skill"){if(hideAvail(0)){S.hmode=!S.hmode;S.log=S.hmode?"Chọn 1 quái của đối thủ để ẩn":"Đã hủy"}else S.log="Chưa dùng được kỹ năng"}else if(a==="pos"){defSum=!defSum}else if(a==="flip"){const fm=S.sel!=null&&S.field[0][S.sel];if(fm){fm.df=!fm.df;fm.done=true;S.sel=null;S.log=`${fm.n} chuyển ${fm.df?"thế thủ":"thế công"}`}}else if(d.h!==undefined)hand(+d.h);
   else if(d.m!==undefined)mon(+d.m);
   else if(d.t!==undefined&&S.hmode){const hm=S.field[1][+d.t];if(hm&&!hm.hid){hm.hid=true;S.hu[0]=true;S.hmode=false;S.log=`${hm.n} bị ẩn đến hết lượt`}}else if(d.t!==undefined){
