@@ -164,12 +164,13 @@ button.sm{flex:none;width:38px;padding:8px}.n{width:20px;text-align:center;font-
 .portal{position:absolute;inset:-25%;border-radius:50%;z-index:6;pointer-events:none;background:conic-gradient(from 0deg,#b05cff,#4aa8ff,#7bffd6,#b05cff);-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,#000 58%,transparent 62%);mask:radial-gradient(circle,transparent 38%,#000 40%,#000 58%,transparent 62%);filter:drop-shadow(0 0 1.5cqw #b05cff)}
 .ghost.dis{animation:dis .8s forwards}
 @keyframes dis{0%{opacity:1;filter:none;transform:translateY(0)}40%{filter:brightness(3);opacity:.9}100%{opacity:0;filter:brightness(5) blur(.6cqw);transform:translateY(-35%) scale(.9)}}
+.tnl{position:absolute;left:14%;top:2.4%;font-size:2cqw;color:#cfe3ff;font-weight:700;pointer-events:none}
 </style></head><body>
 <div id="app"></div>
 <script>
 const $=s=>document.querySelector(s);
 const C=[
-["Slime Xanh","🟢","m",1,600,300,"draw"],["Dơi Máu","🦇","m",3,1500,1000,"drain"],["Sói Đêm","🐺","m",3,1400,900,"haste"],["Xạ Thủ","🏹","m",4,1600,1200,"snipe"],
+["Slime Xanh","🟢","m",1,600,300,"draw"],["Dơi Máu","🦇","m",3,1500,1000,"drain"],["Sói Đêm","🐺","m",3,1400,900,"hunt"],["Xạ Thủ","🏹","m",4,1600,1200,"snipe"],
 ["Kiếm Sĩ Lửa","⚔️","m",4,1800,1000,"pierce"],["Hiệp Sĩ","🛡️","m",4,2000,1800,"guard"],["Pháp Sư Tối","🧙","m",5,2200,1400,"scout"],["Golem Đá","🗿","m",6,2500,2800,"stone"],
 ["Phượng Hoàng","🔥","m",7,2800,2000,"phoenix"],["Rồng Băng","🐲","m",8,3000,2500,"ice"],
 ["Sấm Sét","⚡","s",0,0,"Phá quái mạnh nhất của đối thủ"],
@@ -181,7 +182,7 @@ const C=[
 ["Song Nhãn Dạ Miêu","🐱","m",3,800,600,"hide"]];
 const DEF=[1,2,2,2,2,2,1,2,1,1,1,1,0,1,1,0,1,1];
 const need=c=>c.lv<5?0:c.lv<7?1:2;
-const SK={draw:"Phân thân: khi bị phá, rút 1 lá",drain:"Hút máu: gây sát thương LP thì hồi một nửa",haste:"Nhanh nhẹn: tấn công ngay lượt gọi",snipe:"Bắn tỉa: khi gọi, địch mất 500 LP",pierce:"Xuyên phá: đánh quái thế thủ vẫn gây phần ATK vượt DEF",guard:"Giáp chắc: DEF +500",scout:"Trinh sát: khi gọi, phá 1 bẫy của địch",stone:"Bất động: không bị Sấm Sét",phoenix:"Tái sinh: khi bị phá, quay về tay",ice:"Băng giá: hạ quái thì địch mất thêm 500 LP",revive:"Hồi Tinh: khi bị phá, 1 lần duy nhất quay lại sân thế thủ và hồi 1000 LP",hide:"Đêm Che Mắt: khi ở trên tay hoặc trong mộ, mỗi lượt 1 lần chọn 1 quái của đối thủ để ẩn nó cho đến hết lượt, nó hiện lại khi kết thúc lượt"};
+const SK={draw:"Phân thân: khi bị phá, rút 1 lá",drain:"Hút máu: gây sát thương LP thì hồi một nửa",hunt:"Săn mồi: khi hạ quái trong chiến đấu, rút 1 lá",snipe:"Bắn tỉa: khi gọi, địch mất 500 LP",pierce:"Xuyên phá: đánh quái thế thủ vẫn gây phần ATK vượt DEF",guard:"Giáp chắc: DEF +500",scout:"Trinh sát: khi gọi, phá 1 bẫy của địch",stone:"Bất động: không bị Sấm Sét",phoenix:"Tái sinh: khi bị phá, quay về tay",ice:"Băng giá: hạ quái thì địch mất thêm 500 LP",revive:"Hồi Tinh: khi bị phá, 1 lần duy nhất quay lại sân thế thủ và hồi 1000 LP",hide:"Đêm Che Mắt: khi ở trên tay hoặc trong mộ, mỗi lượt 1 lần chọn 1 quái của đối thủ để ẩn nó cho đến hết lượt, nó hiện lại khi kết thúc lượt"};
 const dv=m=>m.d+(m.sk==="guard"?500:0);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 let D=(()=>{try{const x=JSON.parse(localStorage.getItem("deck"));if(Array.isArray(x)&&x.length===C.length)return x}catch(e){}return DEF.slice()})();
@@ -189,7 +190,7 @@ const save=()=>{try{localStorage.setItem("deck",JSON.stringify(D))}catch(e){}};
 const mk=i=>{const c=C[i];return{k:i,n:c[0],i:c[1],t:c[2],lv:c[3],a:c[4],d:c[2]==="m"?c[5]:0,sk:c[2]==="m"?c[6]:"",e:c[2]==="m"?"":c[5]}};
 function mkdeck(cnt){const d=[];cnt.forEach((n,i)=>{for(let j=0;j<n;j++)d.push(mk(i))});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
 let S={screen:"menu"},busy=false,defSum=false;
-const put=(c,p)=>({...c,df:p===0&&defSum,done:c.sk!=="haste"});
+const put=(c,p)=>({...c,df:p===0&&defSum,done:false});
 function onSum(p,m){const q=1-p;
   if(m.sk==="snipe"){S.lp[q]-=500;S.fl=[q,500];S.log+=" · địch -500 LP";if(S.lp[q]<=0){S.over=true;S.win=p}}
   if(m.sk==="scout"){const i=S.tr[q].findIndex(x=>x);if(i>=0){S.gy[q].push(S.tr[q][i]);S.tr[q][i]=null;S.log+=" · phá 1 bẫy địch"}}}
@@ -198,7 +199,7 @@ function kill(p,m){if(m.sk==="draw")draw(p);if(m.sk==="revive"){const e=S.field[
 function duel(){
   S={screen:"duel",lp:[4000,4000],deck:[mkdeck(D),mkdeck(DEF)],hand:[[],[]],field:[Array(5).fill(null),Array(5).fill(null)],tr:[[null,null,null],[null,null,null]],gy:[[],[]],turn:0,summoned:false,sel:null,pend:null,over:false,win:null,hu:[false,false],hmode:false,ev:[],log:"Lượt của bạn!"};
   for(let k=0;k<5;k++){draw(0);draw(1)}
-  draw(0);render();
+  S.first=Math.random()<.5?0:1;S.tn=1;S.turn=S.first;S.log=S.first?"Đối thủ đi trước":"Bạn đi trước: lượt 1 không được tấn công";render();if(S.first)setTimeout(ai,1400);
 }
 function draw(p){
   if(!S.deck[p].length){S.over=true;S.win=1-p;S.log=p?"Đối thủ hết bài!":"Bạn hết bài!";render();return false}
@@ -254,7 +255,7 @@ function rDuel(){setTimeout(()=>{fxd();selArw()},0);
   <div class="eh">${S.hand[1].map(()=>"<i></i>").join("")}</div>
   ${pile("bk",S.deck[1].length,4,12)}${pile("gy","☠️ "+S.gy[1].length,4,30)}${pile("bk",S.deck[0].length,4,47)}${pile("gy","☠️ "+S.gy[0].length,4,65)}
   ${mz(S.field[1],12,0)}${mz(S.field[0],44,1)}${tzs(S.tr[1],14,0)}${tzs(S.tr[0],44,1)}
-  <div class="logp">${S.log}</div>
+  <div class="tnl">Lượt ${S.tn}${S.tn===1?" · không tấn công":""}</div><div class="logp">${S.log}</div>
   <div class="lp lpp e">${lpBox(1,"🤖 Đối thủ")}</div><div class="lp lpp m">${lpBox(0,"Bạn 🙂")}</div>
   <button class="ib home" style="left:7%" data-a="mute">${mute?"🔇":"🔊"}</button><button class="ib home" data-a="menu">🏠</button>
   <div class="hand" style="left:25%;top:76%;width:58%;height:24%">${S.hand[0].map((c,i)=>cd(c,p&&p.h===i?"sel":"",`data-h="${i}"`)).join("")}</div>
@@ -323,6 +324,7 @@ function fx(p,s,t,done){
   const A=document.querySelector(`[data-${p?"t":"m"}="${s}"]`);
   const B=t<0?document.querySelectorAll(".lp span")[p?1:0]:document.querySelector(`[data-${p?"m":"t"}="${t}"]`);
   const st=document.querySelector(".stage");
+  if(S.tn===1){S.log="Lượt đầu tiên không được tấn công";S.sel=null;render();return}
   if(!A||!B||!st||!A.animate){done();return}
   busy=true;clearArrows();sfx("whoosh");setTimeout(()=>sfx("hit"),425);
   const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),sr=st.getBoundingClientRect();
@@ -357,14 +359,14 @@ function arw(s,pt){
   st.insertAdjacentHTML("beforeend",`<svg class="arw" width="${W}" height="${sr.height}"><defs><marker id="ah" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="#ff5a4d"/></marker></defs>${ln}</svg>`);
 }
 function selArw(){
-  if(S.screen==="duel"&&S.sel!=null&&!S.pend&&!S.turn&&!busy&&!S.over){const m=S.field[0][S.sel];if(m&&!m.df)arw(S.sel)}
+  if(S.screen==="duel"&&S.sel!=null&&S.tn>1&&!S.pend&&!S.turn&&!busy&&!S.over){const m=S.field[0][S.sel];if(m&&!m.df)arw(S.sel)}
 }
 function tgAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest("[data-t]");if(c&&S.field[1][+c.dataset.t]&&!S.field[1][+c.dataset.t].hid)return +c.dataset.t}return null}
 function initDrag(){
   const app=$("#app");
   app.addEventListener("pointerdown",e=>{
     drag=null;
-    if(S.screen!=="duel"||S.over||S.turn||busy||S.pend)return;
+    if(S.screen!=="duel"||S.over||S.turn||busy||S.pend||S.tn===1)return;
     const el=e.target.closest("[data-m]");if(!el)return;
     const s=+el.dataset.m,m=S.field[0][s];if(!m||m.done||m.df)return;
     drag={s,x:e.clientX,y:e.clientY,mv:false};arw(s);
@@ -512,8 +514,8 @@ function atk(p,s,t){
     return;
   }
   if(t<0){S.lp[q]-=m.a;S.log=`${m.n} đánh trực tiếp, -${m.a} LP`}
-  else{const x=S.field[q][t];if(x.df){const v=dv(x);if(m.a>v){const pd=m.sk==="pierce"?m.a-v:0;S.lp[q]-=pd;S.field[q][t]=null;kill(q,x);if(m.sk==="ice")S.lp[q]-=500;S.log=`${m.n} phá ${x.n} (thủ)`+(pd?`, xuyên -${pd} LP`:"")}else if(m.a<v){S.lp[p]-=v-m.a;S.log=`${m.n} bị đẩy lùi, -${v-m.a} LP`}else S.log="Không bên nào bị phá"}else
-    if(m.a>x.a){S.lp[q]-=m.a-x.a;S.field[q][t]=null;kill(q,x);if(m.sk==="ice")S.lp[q]-=500;S.log=`${m.n} hạ ${x.n}, -${m.a-x.a} LP`}
+  else{const x=S.field[q][t];if(x.df){const v=dv(x);if(m.a>v){const pd=m.sk==="pierce"?m.a-v:0;S.lp[q]-=pd;S.field[q][t]=null;kill(q,x);if(m.sk==="ice")S.lp[q]-=500;if(m.sk==="hunt")draw(p);S.log=`${m.n} phá ${x.n} (thủ)`+(pd?`, xuyên -${pd} LP`:"")}else if(m.a<v){S.lp[p]-=v-m.a;S.log=`${m.n} bị đẩy lùi, -${v-m.a} LP`}else S.log="Không bên nào bị phá"}else
+    if(m.a>x.a){S.lp[q]-=m.a-x.a;S.field[q][t]=null;kill(q,x);if(m.sk==="ice")S.lp[q]-=500;if(m.sk==="hunt")draw(p);S.log=`${m.n} hạ ${x.n}, -${m.a-x.a} LP`}
     else if(m.a<x.a){S.lp[p]-=x.a-m.a;S.field[p][s]=null;kill(p,m);S.log=`${m.n} bị ${x.n} hạ, -${x.a-m.a} LP`}
     else{S.field[p][s]=null;S.field[q][t]=null;kill(p,m);kill(q,x);S.log="Hòa, cả hai cùng biến mất"}}
   if(m.sk==="drain"&&S.field[p][s]===m&&S.lp[q]<b0[q])S.lp[p]+=(b0[q]-S.lp[q])>>1;
@@ -531,12 +533,12 @@ function fxOld(p,s,t,done){
   setTimeout(()=>{B.classList.add("hit");B.insertAdjacentHTML("beforeend",'<span class="boom">💥</span>');setTimeout(()=>{busy=false;done()},500)},300);
 }
 function begin(){
-  S.turn=0;S.summoned=false;S.sel=null;unhide();S.hu[0]=false;S.hmode=false;S.field[0].forEach(m=>m&&(m.done=false));
+  S.tn++;S.turn=0;S.summoned=false;S.sel=null;unhide();S.hu[0]=false;S.hmode=false;S.field[0].forEach(m=>m&&(m.done=false));
   if(!draw(0))return;S.log="Lượt của bạn!";render();
 }
 function ai(){
   const F=S.field[1],h=S.hand[1];F.forEach(m=>m&&(m.done=false));
-  if(!draw(1))return;S.hu[1]=false;
+  if(S.tn>1&&!draw(1))return;S.hu[1]=false;
   if(hideAvail(1)){let b=-1;S.field[0].forEach((x,i)=>{if(x&&!x.hid&&(b<0||x.a>S.field[0][b].a))b=i});if(b>=0){S.field[0][b].hid=true;S.hu[1]=true;S.log=`Đối thủ ẩn ${S.field[0][b].n} của bạn`}}
   for(let i=h.length-1;i>=0;i--){const c=h[i];if(c.t==="s"&&(c.k!==12||S.lp[1]<=2500)&&spell(1,c))h.splice(i,1)}
   const ti=h.findIndex(c=>c.t==="t"),ts=S.tr[1].indexOf(null);
@@ -551,7 +553,7 @@ function ai(){
   });
   if(bi>=0){const c=h.splice(bi,1)[0];bt.forEach(x=>{F[x.i].trib=true;S.gy[1].push(F[x.i]);F[x.i]=null});const nm=F[F.indexOf(null)]=put(c,1);S.ev.push({t:"sum",p:1,m:nm,ty:"n"});S.log=`Đối thủ gọi ${c.n}`;onSum(1,nm)}
   render();
-  const acts=[];F.forEach((m,s)=>m&&!m.done&&acts.push(s));
+  const acts=[];F.forEach((m,s)=>m&&!m.done&&S.tn>1&&acts.push(s));
   let k=0;
   const step=()=>{
     if(S.over)return;
@@ -614,7 +616,7 @@ $("#app").onclick=ev=>{
   if(a==="duel"||a==="again"){duel();return}
   if(S.screen!=="duel"||S.over||S.turn)return;
   if(a==="cancel"){S.pend=null;S.log="Đã hủy"}
-  else if(a==="end"){unhide();S.hmode=false;S.turn=1;S.sel=null;S.pend=null;S.log="Lượt đối thủ...";render();setTimeout(ai,600);return}
+  else if(a==="end"){unhide();S.hmode=false;S.tn++;S.turn=1;S.sel=null;S.pend=null;S.log="Lượt đối thủ...";render();setTimeout(ai,600);return}
   else if(a==="skill"){if(hideAvail(0)){S.hmode=!S.hmode;S.log=S.hmode?"Chọn 1 quái của đối thủ để ẩn":"Đã hủy"}else S.log="Chưa dùng được kỹ năng"}else if(a==="pos"){defSum=!defSum}else if(a==="flip"){const fm=S.sel!=null&&S.field[0][S.sel];if(fm){fm.df=!fm.df;fm.done=true;S.sel=null;S.log=`${fm.n} chuyển ${fm.df?"thế thủ":"thế công"}`}}else if(d.h!==undefined)hand(+d.h);
   else if(d.m!==undefined)mon(+d.m);
   else if(d.t!==undefined&&S.hmode){const hm=S.field[1][+d.t];if(hm&&!hm.hid){hm.hid=true;S.hu[0]=true;S.hmode=false;S.log=`${hm.n} bị ẩn đến hết lượt`}}else if(d.t!==undefined){
